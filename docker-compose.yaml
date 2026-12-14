@@ -1,7 +1,6 @@
 services:
   css-reports:
-    build:
-      context: css-reports
+    build: .
     restart: unless-stopped
     container_name: css-reports-container
     stop_signal: SIGINT
