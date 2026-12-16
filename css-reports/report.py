@@ -122,9 +122,7 @@ async def fetch_report_url_and_cookies(
         response_html: str = await http_response.text()
 
     soup = BeautifulSoup(response_html, "html.parser")
-    report_viewer_div: bs4.PageElement | bs4.Tag | bs4.NavigableString | None = soup.find(
-        "div", {"id": "report_viewer_wrapper"}
-    )
+    report_viewer_div: bs4.Tag | None = soup.find("div", {"id": "report_viewer_wrapper"})
     if not report_viewer_div or report_viewer_div.text.strip() == "":
         print("Failed to load the reports.")
         print(soup)
