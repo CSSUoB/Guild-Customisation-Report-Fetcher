@@ -4,8 +4,10 @@ This project provides a Flask-based web API to fetch customisation, purchaser, o
 
 ## Prerequisites
 
-- Python 3.12+ (or use Docker)
-- `pip` for installing dependencies
+- Python 3.15 (or use Docker)
+- [uv](https://docs.astral.sh/uv/) for installing dependencies
+
+Run all commands below from the root of the repository.
 
 ## Setup
 
@@ -14,7 +16,7 @@ This project provides a Flask-based web API to fetch customisation, purchaser, o
 If running locally, install the required Python packages:
 
 ```sh
-pip install -r requirements.txt
+uv sync
 ```
 
 ### 2. Environment
@@ -28,7 +30,7 @@ No special environment variables are required. You will need a valid `auth_cooki
 Run the Flask app:
 
 ```sh
-python app.py
+uv run css-reports/app.py
 ```
 
 The server will start on `http://0.0.0.0:8000`.

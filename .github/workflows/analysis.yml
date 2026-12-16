@@ -14,14 +14,16 @@ jobs:
       with:
         python-version: "3.15"
 
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10.4.2
+      with:
+        enable-cache: false  # Only runs on PRs, so there is no cache from main to reuse
+
     - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install mypy types-beautifulsoup4 
-        pip install -r css-reports/requirements.txt
+      run: uv sync --locked
 
     - name: Analysing the code with mypy
-      run: mypy .
+      run: uv run mypy .
 
   ruff:
     runs-on: ubuntu-latest
@@ -34,10 +36,13 @@ jobs:
       with:
         python-version: "3.15"
 
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10.4.2
+      with:
+        enable-cache: false  # Only runs on PRs, so there is no cache from main to reuse
+
     - name: Install dependencies
-      run: |
-        pip install -r css-reports/requirements.txt
-        pip install ruff
+      run: uv sync --locked
 
     - name: Analysing the code with ruff
-      run: ruff check --no-fix --output-format=github
+      run: uv run ruff check --no-fix --output-format=github
