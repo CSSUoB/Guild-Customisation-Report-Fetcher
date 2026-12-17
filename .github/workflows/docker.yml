@@ -1,0 +1,17 @@
+name: Docker Build
+
+on: pull_request
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Build the image
+      run: docker build -t css-reports .
+
+    - name: Check the app imports
+      run: docker run --rm css-reports python -c "import app"
