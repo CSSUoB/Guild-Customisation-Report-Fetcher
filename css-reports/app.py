@@ -37,7 +37,14 @@ async def fetch_customisation_report() -> tuple[Response, int] | Response:
     if not auth_cookie or not organisation_id:
         return jsonify({"error": "An auth token and organisation id are required."}), 400
 
-    if (not product_name) and (not product_names):
+    # product_name is used exactly as sent, product_names is a comma-separated list
+    names: list[str] = (
+        [product_name]
+        if product_name
+        else [name.strip() for name in (product_names or "").split(",") if name.strip()]
+    )
+
+    if not names:
         return jsonify({"error": "Either product_name or product_names is required."}), 400
 
     if product_name and product_names:
@@ -58,8 +65,6 @@ async def fetch_customisation_report() -> tuple[Response, int] | Response:
     except ValueError:
         return jsonify({"error": "Invalid date format. Use YYYY-MM-DD."}), 400
 
-    name_or_id: str = product_name or product_names  # type: ignore[assignment]
-
     prod_cookie: str
 
     if persist and persist.lower().strip() in TRUE_VALUES:
@@ -70,7 +75,7 @@ async def fetch_customisation_report() -> tuple[Response, int] | Response:
     try:
         # Generate the CSV file
         csv_file: io.BytesIO = await get_product_customisations(
-            product_id_or_name=name_or_id,
+            product_names=names,
             auth_cookie=prod_cookie,
             org_id=organisation_id,
             from_date_input=start_date_dt,

@@ -150,14 +150,14 @@ async def fetch_report_url_and_cookies(
 
 
 async def get_product_customisations(
-    product_id_or_name: str,
+    product_names: list[str],
     auth_cookie: str,
     org_id: str,
     from_date_input: datetime,
     to_date_input: datetime,
     report_type: str,
 ) -> io.BytesIO:
-    """Get the customisation report for a specific product."""
+    """Get the customisation report for the given products."""
     report_url, cookies = await fetch_report_url_and_cookies(
         auth_cookie=auth_cookie,
         org_id=org_id,
@@ -179,7 +179,7 @@ async def get_product_customisations(
             print(file_response)
             raise ValueError("Customisation report file session returned a non 200 status code.")
 
-        print("Successfully retrieved customisation report: " + product_id_or_name)
+        print("Successfully retrieved customisation report: " + ", ".join(product_names))
 
         report = io.StringIO((await file_response.read()).decode("utf-8"), newline="")
         output = io.StringIO(newline="")
@@ -188,9 +188,13 @@ async def get_product_customisations(
         for _ in range(4):
             output.write(report.readline())
 
-        # write the rest of the file, but only the rows for the product
-        csv.writer(output).writerows(
-            row for row in csv.reader(report) if row and product_id_or_name in row[0]
-        )
+        # write the rest of the file, but only the rows for the products
+        rows = [row for row in csv.reader(report) if row and any(name in row[0] for name in product_names)]
+
+        missing = [name for name in product_names if not any(name in row[0] for row in rows)]
+        if missing:
+            raise ValueError("No rows found for: " + ", ".join(missing))
+
+        csv.writer(output).writerows(rows)
 
         return io.BytesIO(output.getvalue().encode("utf-8"))

@@ -57,7 +57,7 @@ GET /customisation_report
 - `auth_cookie` (required): Authentication cookie for the Guild website.
 - `organisation_id` (required): Organisation ID for the report.
 - `report_type` (optional): One of `Customisations`, `Purchasers`, or `Sales`. Defaults to `Customisations`.
-- `product_name` or `product_names` (required): Name or ID of the product to filter.
+- `product_name` or `product_names` (required): Name or ID of the product to filter. `product_names` takes a comma-separated list, so use `product_name` for a name containing a comma.
 - `start_date` (optional): Start date in `YYYY-MM-DD` format. Defaults to `2000-01-01`.
 - `end_date` (optional): End date in `YYYY-MM-DD` format. Defaults to `2100-01-01`.
 
