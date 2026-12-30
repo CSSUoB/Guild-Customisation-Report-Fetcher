@@ -1,6 +1,5 @@
 import asyncio
 import io
-import re
 from datetime import datetime
 from typing import Final, LiteralString
 
@@ -14,15 +13,13 @@ app = Flask("css-reports")
 TRUE_VALUES: Final[set[LiteralString]] = {"true", "1", "t", "y", "yes", "on"}
 
 
-persistent_organisations: dict[str, tuple[str, str]] = {}
+# (organisation ID, cookie the user sends) -> latest refreshed cookie
+persistent_cookies: dict[tuple[str, str], str] = {}
 
 
 async def refresh_persistent_cookies() -> None:
-    for org_id, (origonal_cookie, auth_cookie) in persistent_organisations.items():
-        persistent_organisations[org_id] = (
-            origonal_cookie,
-            await check_or_refresh_cookie(org_id, auth_cookie),
-        )
+    for (org_id, original_cookie), latest_cookie in list(persistent_cookies.items()):
+        persistent_cookies[(org_id, original_cookie)] = await check_or_refresh_cookie(org_id, latest_cookie)
 
 
 @app.route("/customisation_report", methods=["GET"])
@@ -62,21 +59,11 @@ async def fetch_customisation_report() -> tuple[Response, int] | Response:
         return jsonify({"error": "Invalid date format. Use YYYY-MM-DD."}), 400
 
     name_or_id: str = product_name or product_names  # type: ignore[assignment]
-    name_or_id = re.sub(r"\W\s", "", name_or_id)
 
     prod_cookie: str
 
     if persist and persist.lower().strip() in TRUE_VALUES:
-        if organisation_id in persistent_organisations:
-            if persistent_organisations[organisation_id][0] != auth_cookie:
-                return jsonify(
-                    {"error": "Persistent auth cookie does not match existing one for this organisation ID."}
-                ), 400
-            else:
-                prod_cookie = persistent_organisations[organisation_id][1]
-        else:
-            persistent_organisations[organisation_id] = (auth_cookie, auth_cookie)
-            prod_cookie = auth_cookie
+        prod_cookie = persistent_cookies.setdefault((organisation_id, auth_cookie), auth_cookie)
     else:
         prod_cookie = auth_cookie
 

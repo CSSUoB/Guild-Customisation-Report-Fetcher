@@ -1,5 +1,6 @@
 """Python script to fetch a customisation report from the Guild website."""
 
+import csv
 import io
 import re
 import ssl
@@ -180,18 +181,16 @@ async def get_product_customisations(
 
         print("Successfully retrieved customisation report: " + product_id_or_name)
 
-        file: io.BytesIO = io.BytesIO()
+        report = io.StringIO((await file_response.read()).decode("utf-8"), newline="")
+        output = io.StringIO(newline="")
 
         # write the first 4 lines of the file (header and metadata)
         for _ in range(4):
-            line = await file_response.content.readline()
-            file.write(line)
+            output.write(report.readline())
 
-        # write the rest of the file, but only if the line contains the product
-        async for line in file_response.content:
-            line_data: str = line.decode("utf-8").split(",")[0].strip()
-            if product_id_or_name in line_data:
-                file.write(line)
+        # write the rest of the file, but only the rows for the product
+        csv.writer(output).writerows(
+            row for row in csv.reader(report) if row and product_id_or_name in row[0]
+        )
 
-        file.seek(0)
-        return file
+        return io.BytesIO(output.getvalue().encode("utf-8"))
